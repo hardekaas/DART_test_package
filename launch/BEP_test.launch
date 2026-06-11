@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+
+<launch>
+  <!-- set car number parameter to avoid having nodes with same name with multiple jetracers -->
+  <arg name="car_number_str_local" value="$(env car_number_str)"/>
+
+  <!-- arduino sensor reading -->
+  <node pkg="rosserial_python" type="serial_node.py" name="serial_node_$(arg car_number_str_local)" output="screen">
+  <!-- Add any required arguments here -->
+  <param name="port" value="/dev/arduino"/>
+  </node>
+  
+  <!-- run racecar package -->
+  <node name="racecar_$(arg car_number_str_local)" pkg="racecar_pkg" type="racecar_universal.py"
+    output="screen"/>
+
+  <!-- odometry publishing -->
+  <node name="odometry_publisher$(arg car_number_str_local)" pkg="localization_and_mapping_pkg" type="publish_odometry_universal.py" output="screen"/>
+
+  <!-- Start the lidar (here we include the launch file that fires up the lidar)-->
+  <!-- <include file="$(find lidar_ros)/launch/X4.launch"/> -->
+
+  <!-- Start the Vicon ROS bridge -->
+  <include file="$(find vrpn_client_ros)/launch/sample.launch">
+    <arg name="server" value="192.168.0.232:3883" />
+  </include>
+</launch>
